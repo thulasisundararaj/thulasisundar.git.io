@@ -1,6 +1,6 @@
 # VoiceOut
 
-VoiceOut is a mobile-first, installable web app (PWA) for two everyday tasks: an electricity bill simulation and a doctor appointment simulation. Add it to a phone's home screen and it opens in an app-like, standalone window. Sample account data, simulated bill payment status, and appointments are saved locally on that device. It does not contact a utility, clinic, bank, or payment service.
+VoiceOut is a mobile-first, installable web app (PWA) for voice-led everyday tasks. It includes a sample electricity bill and doctor appointment workflow, provider handoffs for Chennai Metro, bus/train/movie tickets, and a user-confirmed UPI payment handoff. Add it to a phone's home screen for an app-like standalone window.
 
 ## Run locally
 
@@ -26,7 +26,17 @@ The web app manifest, standalone display mode, home screen icon, and service wor
 - Choose Tamil, English, Hindi, or Telugu for speech recognition and spoken responses where the browser has matching language support.
 - Leave an optional rating and feedback. It is stored only in this browser's local storage.
 
-All account and provider details are fictional. Sample bill dates follow the current date; sample appointment dates and availability update as the calendar changes. Device-local demo state can be cleared by clearing site data in the browser.
+## Everyday travel and payments
+
+- **Chennai Metro:** Opens Chennai Metro Rail's official app information or its Tamil/English WhatsApp ticketing channel.
+- **Bus tickets:** Opens redBus route search.
+- **Train tickets:** Opens IRCTC train search.
+- **Movie tickets:** Opens BookMyShow so the user can select a city and show.
+- **UPI:** Enter a recipient name, UPI ID, amount, and optional note. VoiceOut shows a final review and then opens a `upi://pay` link in an installed UPI app. The payer must verify the recipient's bank-displayed name and amount and enter their PIN inside that UPI app. VoiceOut never asks for a UPI PIN or OTP and does not store the recipient or payment details. VoiceOut cannot verify that a payment completed.
+
+Provider handoffs open external services. VoiceOut does not receive ticket confirmations or payment status, so confirm bookings and payments with the provider or UPI app. Direct in-app booking and verified payment history require provider or payment-processor integrations and credentials. The Chennai Metro option is the initial city choice; update `bookingProviders.metro` in `index.html` to use another city's official ticketing provider.
+
+Sample utility and doctor details are fictional. Sample bill dates follow the current date; sample appointment dates and availability update as the calendar changes. Device-local demo state can be cleared by clearing site data in the browser.
 
 ## User accounts
 
@@ -36,4 +46,4 @@ To manage the auth connection, use the VoiceOut project in the Supabase dashboar
 
 ## Publish
 
-The contents can be deployed as a static site to any HTTPS static host (for example GitHub Pages, Netlify, or Vercel). Publish the folder containing `index.html`, `manifest.webmanifest`, `sw.js`, and `icon.svg`; no secrets or server are required. HTTPS is needed for installation and microphone access on a public URL. This environment did not have a hosting CLI or authenticated hosting connection available, so no live URL has been created here.
+The contents can be deployed as a static site to any HTTPS static host (for example GitHub Pages, Netlify, or Vercel). Publish the folder containing `index.html`, `manifest.webmanifest`, `sw.js`, and `icon.svg`; no secrets or server are required for provider handoffs. HTTPS is needed for installation and microphone access on a public URL.
