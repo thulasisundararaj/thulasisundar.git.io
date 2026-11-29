@@ -1,6 +1,6 @@
 # VoiceOut
 
-VoiceOut is a mobile-first, installable web app (PWA) for two everyday tasks: a sample electricity bill payment and a sample doctor appointment. Add it to a phone's home screen and it opens in an app-like, standalone window. Everything is local demo data; it does not contact a utility, clinic, bank, or payment service.
+VoiceOut is a mobile-first, installable web app (PWA) for two everyday tasks: an electricity bill simulation and a doctor appointment simulation. Add it to a phone's home screen and it opens in an app-like, standalone window. Sample account data, simulated bill payment status, and appointments are saved locally on that device. It does not contact a utility, clinic, bank, or payment service.
 
 ## Run locally
 
@@ -21,12 +21,12 @@ The web app manifest, standalone display mode, home screen icon, and service wor
 
 ## Try the prototype
 
-- Say or type “En electricity bill pay pannanum” or “I want to pay my electricity bill”. Review the sample ₹850 bill, confirm the demo payment, and see a generated demo transaction ID.
-- Say or type “I need a doctor appointment”. Select a sample doctor and time, review the details, then confirm the demo booking.
+- Say or type “En electricity bill pay pannanum” or “I want to pay my electricity bill”. Switch between sample accounts, review the current billing period and due date, then simulate payment. The bill is marked paid on that device for the current billing cycle.
+- Say or type “I need a doctor appointment”. Choose from dates and times that update with today's date, review the details, then save a simulated booking. Saved appointments remove those doctor/time slots from availability on that device.
 - Choose Tamil, English, Hindi, or Telugu for speech recognition and spoken responses where the browser has matching language support.
 - Leave an optional rating and feedback. It is stored only in this browser's local storage.
 
-The sample bill details are fictional. The displayed appointment date is a fixed demonstration date (30 November 2026).
+All account and provider details are fictional. Sample bill dates follow the current date; sample appointment dates and availability update as the calendar changes. Device-local demo state can be cleared by clearing site data in the browser.
 
 ## Publish
 
