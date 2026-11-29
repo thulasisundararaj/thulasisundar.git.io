@@ -1,0 +1,13 @@
+{
+  "appId": "in.voiceout.app",
+  "appName": "VoiceOut",
+  "webDir": "voiceout",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0
+    }
+  }
+}
