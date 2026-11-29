@@ -28,6 +28,12 @@ The web app manifest, standalone display mode, home screen icon, and service wor
 
 All account and provider details are fictional. Sample bill dates follow the current date; sample appointment dates and availability update as the calendar changes. Device-local demo state can be cleared by clearing site data in the browser.
 
+## User accounts
+
+Email/password sign-up and sign-in use Supabase Auth. The browser app contains the Supabase project URL and **publishable** key, which are intended for client apps. Never put a Supabase secret or service-role key in this repository. Supabase stores account credentials; sample bill and appointment data remain in the user's browser and are not synced across devices.
+
+To manage the auth connection, use the VoiceOut project in the Supabase dashboard. The Site URL and allowed redirect URL should both be `https://thulasisundararaj.github.io/thulasisundar.git.io/voiceout/`. Email confirmation should be enabled for the confirmation-link flow. Supabase's built-in email sender is limited to project team addresses and a low sending rate; for public sign-ups, configure a custom SMTP provider under Authentication settings. See [Supabase custom SMTP setup](https://supabase.com/docs/guides/auth/auth-smtp).
+
 ## Publish
 
 The contents can be deployed as a static site to any HTTPS static host (for example GitHub Pages, Netlify, or Vercel). Publish the folder containing `index.html`, `manifest.webmanifest`, `sw.js`, and `icon.svg`; no secrets or server are required. HTTPS is needed for installation and microphone access on a public URL. This environment did not have a hosting CLI or authenticated hosting connection available, so no live URL has been created here.
