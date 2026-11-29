@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "VoiceOut — Your voice. Your way.",
+  "short_name": "VoiceOut",
+  "description": "Friendly voice-first help for everyday tasks.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f8f6fb",
+  "theme_color": "#f4efff",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
