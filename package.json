@@ -4,7 +4,7 @@
   "private": true,
   "description": "VoiceOut cross-platform mobile app shell powered by Capacitor",
   "scripts": {
-    "build:speech": "esbuild speech-entry.js --bundle --format=iife --platform=browser --target=es2020 --outfile=native-speech.js",
+    "build:speech": "esbuild speech-entry.js --bundle --format=iife --platform=browser --target=es2020 --outfile=voiceout/native-speech.js",
     "cap:sync": "npm run build:speech && cap sync",
     "cap:android": "cap open android",
     "cap:ios": "cap open ios",
