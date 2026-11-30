@@ -32,6 +32,7 @@
   </main>
   <aside class="install-prompt" id="installPrompt" aria-label="Install VoiceOut"><div class="install-icon">🎙</div><div><strong>Keep VoiceOut close</strong><small>Install the app on your phone</small></div><button class="install-now" id="installNow">Install</button><button class="dismiss" id="installDismiss" aria-label="Dismiss install prompt">×</button></aside>
   <div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal" id="modal"></div></div>
+<script src="./native-speech.js"></script>
 <script>
 (()=>{
  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -56,7 +57,7 @@
  const billDueDate=()=>{const now=new Date(),d=new Date(now.getFullYear(),now.getMonth()+1,10);if(d<=now)d.setMonth(d.getMonth()+1);return d};
  const periodLabel=()=>{const d=new Date();d.setMonth(d.getMonth()-1);return monthLabel(d)};
  const paidReceipt=()=>payments[`${account.id}:${billCycle()}`];
- const speechSupported=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+ const speechSupported=!!(window.SpeechRecognition||window.webkitSpeechRecognition||window.VoiceOutNativeSpeech?.isNative());
  const AUTH_CONFIG={url:'https://fevkjjeemzbvtgitnfzb.supabase.co',publishableKey:'sb_publishable_T6UDC2szgogv6ynG8JU_QQ_yFxNPS0p'};
  let authSession=null;try{authSession=JSON.parse(localStorage.getItem('voiceout-auth-session')||'null')}catch{}
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -111,10 +112,35 @@
  function reviewUpiPayment(payment){stage='upi-review';const amount=payment.amount.toFixed(2),params=new URLSearchParams({pa:payment.vpa,pn:payment.name,am:amount,cu:'INR'});if(payment.note)params.set('tn',payment.note);const uri=`upi://pay?${params.toString()}`;say(`Please review ${amount} rupees for ${payment.name}. Then open your UPI app and verify the recipient before approving.`);openModal(`<div class="modal-head"><div><h2 id="modalTitle">Review UPI payment</h2><p class="sub">No payment is sent until you approve it in your UPI app.</p></div>${closeBtn}</div><div class="money-receipt"><b>Recipient:</b> ${esc(payment.name)}<br><b>UPI ID:</b> ${esc(payment.vpa)}<br><b>Amount:</b> ₹${amount}${payment.note?`<br><b>Note:</b> ${esc(payment.note)}`:''}</div><div class="alert">Your UPI app shows the verified account name. If it does not match, cancel there. VoiceOut cannot verify whether a payment succeeds.</div><div class="actions"><button class="btn" id="upiCancel">Cancel</button><a class="btn primary" id="openUpi" href="${uri}" target="_blank" rel="noopener noreferrer" style="text-align:center;text-decoration:none">Open UPI app</a></div><p class="transaction-note">After payment, check the status in your UPI app or bank. Do not rely on this screen as a receipt.</p>`);$('#upiCancel').onclick=()=>{closeModal();say('Payment cancelled. Nothing was sent.')};$('#openUpi').onclick=()=>setStatus('UPI handoff requested. Approve only after checking the name and amount in your UPI app.')}
  function home(){closeModal();say('I can help with your electricity bill, a doctor appointment, Chennai Metro, bus or train tickets, movies, and UPI payments. Tap a card or tell me what you need.')}
  function handle(text){text=text.trim();if(!text)return;addMessage(text,'user');const x=text.toLowerCase();if(/\b(cancel|stop|never mind|nevermind|வேண்டாம்)\b/.test(x)){cancel();return}const yes=/\b(yes|yeah|yep|confirm|pay now|continue|book it|ஆமாம்|ஆம்)\b/.test(x);if(yes&&stage==='bill'){billConfirm();return}if(yes&&stage==='bill-confirm'){paymentSuccess();return}if(yes&&stage==='doctor-confirm'){appointmentSuccess();return}if(/\b(no|no thanks|not now)\b/.test(x)&&stage==='bill'){closeModal();say('Okay, I’ve cancelled that. What else can I help you with?');return}if(/\b(no|no thanks|not now)\b/.test(x)&&stage==='bill-confirm'){closeModal();say('Payment cancelled. Nothing was charged.');return}if(/\b(no|no thanks|not now)\b/.test(x)&&stage==='doctor-confirm'){closeModal();say('Appointment demo cancelled. Nothing was booked.');return}if(/\b(send money|transfer money|send payment|upi|pay to)\b/.test(x)||/பணம் அனுப்பு/.test(x)){openMoneyForm();return}if(/\b(movie|movies|cinema|film)\b/.test(x)){openBooking('movie');return}if(/\b(bus|coach)\b/.test(x)){openBooking('bus');return}if(/\b(train|railway|irctc)\b/.test(x)){openBooking('train');return}if(/\b(metro|subway)\b/.test(x)||/மெட்ரோ/.test(x)){openBooking('metro');return}if(/\b(ticket|tickets|booking)\b/.test(x)){openTicketMenu();return}if(/\b(pay|electric|bill|eb|current bill)\b/.test(x)||/மின்சார|கரண்ட்/.test(x)){bill();return}if(/\b(doctor|appointment|physician|clinic)\b/.test(x)||/மருத்துவ|டாக்டர்/.test(x)){doctors();return}if(/\b(help|what can you do|what do you do)\b/.test(x)){home();return}say("Sorry, I couldn't hear you clearly. I can help with an electricity bill, doctor appointment, Chennai Metro, bus or train tickets, movie tickets, or UPI payments. Try one of those or tap a card.");setStatus('Try a suggested command or type what you need.')}
- function startListening(){
+ let nativeHandles=[],nativeFinalText='',nativeFinishing=false;
+ async function finishNativeSpeech(){
+  if(nativeFinishing)return;nativeFinishing=true;
+  for(const h of nativeHandles){try{await h.remove()}catch{}}
+  nativeHandles=[];const result=nativeFinalText.trim();nativeFinalText='';listening=false;mic.classList.remove('listening');mic.setAttribute('aria-label','Start speaking');hint.textContent='Tap and tell me what you need';
+  if(result)handle(result);else if(status.textContent.startsWith('Listening'))setStatus('I didn’t catch that. Please try again or type below.');
+ }
+ async function startNativeListening(){
+  const bridge=window.VoiceOutNativeSpeech;if(!bridge?.isNative?.())return false;
+  const plugin=bridge.plugin;if(!plugin){setStatus('Native voice input is not bundled yet. Run npm run build:speech, then npx cap sync android.');return true}
+  try{
+   const available=await plugin.available();if(!available?.available){setStatus('Speech recognition is unavailable on this device. You can type instead.');return true}
+   let permission=await plugin.hasPermission();if(!permission?.permission)permission=await plugin.requestPermission();
+   if(!permission?.permission){setStatus('Microphone permission was not granted. Allow it in Android app settings or type instead.');return true}
+   if(listening){try{await plugin.stop()}catch{};return true}
+   nativeFinishing=false;nativeFinalText='';listening=true;mic.classList.add('listening');mic.setAttribute('aria-label','Stop listening');hint.textContent='I’m listening… tap to stop';setStatus('Listening in '+lang.options[lang.selectedIndex].text.split(' · ').pop()+' — speak naturally.');
+   const partial=await plugin.addListener('partialResults',event=>{const matches=Array.isArray(event?.matches)?event.matches:[];if(matches.length){nativeFinalText=String(matches[0]||'').trim();setStatus('I heard: “'+nativeFinalText+'”')}});
+   nativeHandles.push(partial);
+   const state=await plugin.addListener('listeningState',event=>{if(String(event?.status||'').toLowerCase()==='stopped')finishNativeSpeech()});
+   nativeHandles.push(state);
+   await plugin.start({language:lang.value,maxResults:5,partialResults:true,popup:false});
+   return true;
+  }catch(error){for(const h of nativeHandles){try{await h.remove()}catch{}}nativeHandles=[];listening=false;mic.classList.remove('listening');mic.setAttribute('aria-label','Start speaking');hint.textContent='Tap and tell me what you need';setStatus('Native voice input could not start. Check microphone permission and try again, or type your request.');return true}
+ }
+ async function startListening(){
+  if(listening){const plugin=window.VoiceOutNativeSpeech?.plugin;if(window.VoiceOutNativeSpeech?.isNative?.()&&plugin){try{await plugin.stop()}catch{};return}recognition?.stop();return}
+  if(await startNativeListening())return;
   const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SpeechRecognition){setStatus('Speech input is not available in this browser. You can type instead.');hint.textContent='Type a command below';return}
-  if(listening){recognition?.stop();return}
   recognition=new SpeechRecognition();recognition.lang=lang.value;recognition.interimResults=true;recognition.continuous=false;recognition.maxAlternatives=3;
   let finalText='';
   recognition.onstart=()=>{listening=true;mic.classList.add('listening');mic.setAttribute('aria-label','Stop listening');hint.textContent='I’m listening… tap to stop';setStatus('Listening in '+lang.options[lang.selectedIndex].text.split(' · ').pop()+' — speak naturally.');};
