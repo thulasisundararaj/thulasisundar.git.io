@@ -124,8 +124,8 @@
   const plugin=bridge.plugin;if(!plugin){setStatus('Native voice input is not bundled yet. Run npm run build:speech, then npx cap sync android.');return true}
   try{
    const available=await plugin.available();if(!available?.available){setStatus('Speech recognition is unavailable on this device. You can type instead.');return true}
-   let permission=await plugin.hasPermission();if(!permission?.permission)permission=await plugin.requestPermission();
-   if(!permission?.permission){setStatus('Microphone permission was not granted. Allow it in Android app settings or type instead.');return true}
+   let permission=await plugin.hasPermission();let allowed=permission?.permission===true||permission?.speechRecognition==='granted';if(!allowed){permission=await plugin.requestPermission();allowed=permission?.permission===true||permission?.speechRecognition==='granted'}
+   if(!allowed){setStatus('Microphone permission was not granted. Allow it in Android app settings or type instead.');return true}
    if(listening){try{await plugin.stop()}catch{};return true}
    nativeFinishing=false;nativeFinalText='';listening=true;mic.classList.add('listening');mic.setAttribute('aria-label','Stop listening');hint.textContent='I’m listening… tap to stop';setStatus('Listening in '+lang.options[lang.selectedIndex].text.split(' · ').pop()+' — speak naturally.');
    const partial=await plugin.addListener('partialResults',event=>{const matches=Array.isArray(event?.matches)?event.matches:[];if(matches.length){nativeFinalText=String(matches[0]||'').trim();setStatus('I heard: “'+nativeFinalText+'”')}});
