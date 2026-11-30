@@ -7,3 +7,6 @@ ios/Pods/
 ios/build/
 *.xcuserstate
 voiceout/native-speech.js
+
+# Local Android SDK path
+android/local.properties
