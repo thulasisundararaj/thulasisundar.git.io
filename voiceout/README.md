@@ -47,3 +47,18 @@ To manage the auth connection, use the VoiceOut project in the Supabase dashboar
 ## Publish
 
 The contents can be deployed as a static site to any HTTPS static host (for example GitHub Pages, Netlify, or Vercel). Publish the folder containing `index.html`, `manifest.webmanifest`, `sw.js`, and `icon.svg`; no secrets or server are required for provider handoffs. HTTPS is needed for installation and microphone access on a public URL.
+
+## Native Android voice input
+
+The Capacitor Android app uses the native `@capacitor-community/speech-recognition` plugin; the browser version continues to use Web Speech when available. The native adapter is bundled from `speech-entry.js` into `native-speech.js` before syncing the web assets.
+
+From the repository root:
+
+```sh
+npm install
+npm run build:speech
+npx cap sync android
+npx cap open android
+```
+
+Run the app on a physical Android device, tap the microphone, grant microphone permission, and try the selected language. The native speech service depends on Android's installed speech-recognition service and supported locale. If voice input is unavailable, the text command field remains available. This native path has been added to the source but must be built and device-tested locally before claiming it works.
